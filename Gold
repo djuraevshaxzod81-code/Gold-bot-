@@ -1,0 +1,28 @@
+import json, time, urllib.request, os, threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+TOKEN = "8950539178:AAG5CbbK8UBjXqYCNuE5N8zroolNDFqYnn4"
+CHAT_ID = "7313017207"
+
+class HealthCheck(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Alive")
+
+def run_server():
+    server = HTTPServer(('0.0.0.0', int(os.environ.get("PORT", 8080))), HealthCheck)
+    server.serve_forever()
+
+threading.Thread(target=run_server, daemon=True).start()
+
+def send(msg):
+    url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
+    data = json.dumps({"chat_id": CHAT_ID, "text": msg, "parse_mode": "Markdown"}).encode()
+    try: urllib.request.urlopen(urllib.request.Request(url, data=data, headers={'Content-Type': 'application/json'}))
+    except: pass
+
+send("🟢 Бот запущен 24/7!")
+
+while True:
+    time.sleep(60)
